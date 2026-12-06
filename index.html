@@ -969,7 +969,13 @@ function parseTranscript(raw){
   }
   if(!found){
     /* o YouTube às vezes copia linhas de acessibilidade ("0 segundos") junto com o texto */
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean)
+    /* o YouTube pode copiar "14:34" + "14 minutos e 34 segundos" + fala, tudo grudado:
+       cada horário vira o início de uma linha, e a descrição de acessibilidade é removida */
+    const norm = text.replace(
+      /((?:\d{1,2}:)?\d{1,2}:\d{2})(?:\s*\d+\s*minutos?(?:\s+e\s+\d+\s*segundos?)?)?(?:\s*\d+\s*segundos?)?/gi,
+      (m, st) => '\n' + st + ' '
+    );
+    const lines = norm.split('\n').map(l => l.trim()).filter(Boolean)
       .filter(l => !/^\d+\s*segundos?$/i.test(l))
       .map(l => l.replace(/^\d+\s*segundos?\s+/i, ''));
     const tRe = /^(\d{1,2}:)?(\d{1,2}):(\d{2})$/;
